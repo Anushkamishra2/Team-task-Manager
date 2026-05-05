@@ -1,5 +1,12 @@
 require('dotenv').config();
-const { sequelize, User, Project, TeamMember, Task, Activity, Comment, Notification } = require('../src/models');
+const sequelize = require('./config/database');
+const User = require('./models/User');
+const Project = require('./models/Project');
+const TeamMember = require('./models/TeamMember');
+const Task = require('./models/Task');
+const Activity = require('./models/Activity');
+const Comment = require('./models/Comment');
+const Notification = require('./models/Notification');
 const bcrypt = require('bcryptjs');
 
 const seed = async () => {

@@ -4,11 +4,20 @@ const config = require('./index');
 const dbUrl = process.env.DATABASE_URL || process.env.DATABASE_PRIVATE_URL || process.env.POSTGRES_URL || config.databaseUrl;
 
 console.log('[DB] Connecting with:', dbUrl ? `${dbUrl.substring(0, 15)}...` : 'individual vars');
-console.log('[DB] Available DB vars:', Object.keys(process.env).filter(k => k.includes('PG') || k.includes('POSTGRES') || k.includes('DATABASE')).join(', ') || 'none');
+console.log('[DB] Database URL starts with sqlite:', dbUrl && dbUrl.startsWith('sqlite:'));
 
 let sequelize;
 
-if (dbUrl && (dbUrl.startsWith('postgresql://') || dbUrl.startsWith('postgres://'))) {
+if (dbUrl && dbUrl.startsWith('sqlite:')) {
+  // SQLite configuration for development
+  const sqlitePath = dbUrl.replace('sqlite:', '');
+  console.log('[DB] Using SQLite database at:', sqlitePath);
+  sequelize = new Sequelize({
+    dialect: 'sqlite',
+    storage: sqlitePath === ':memory:' ? ':memory:' : sqlitePath,
+    logging: config.nodeEnv === 'development' ? console.log : false,
+  });
+} else if (dbUrl && (dbUrl.startsWith('postgresql://') || dbUrl.startsWith('postgres://'))) {
   try {
     const url = new URL(dbUrl);
     sequelize = new Sequelize(url.pathname.slice(1), url.username, decodeURIComponent(url.password), {
